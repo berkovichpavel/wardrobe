@@ -1,0 +1,8 @@
+node_modules/
+data/
+.env
+demo/
+*-before-restore-*/
+.wardrobe-*/
+tools/
+.DS_Store
