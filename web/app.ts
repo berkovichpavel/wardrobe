@@ -633,13 +633,15 @@ function render() {
   if (error) say(error, true);
   else say(!left ? hint(now) : figure?.sheet ? tr("Готовлю вещи, осталось {0}. Готовые уже можно надевать.", left) : figure ? "" : tr("Вещи ждут твоего фото: они подгоняются по фигуре."));
   void attempt(draw());
+  showMini();
 }
 
 /** What is on the figure now and what the button below would give. */
 function hint(now: Look | undefined): string {
   if (!state.figure?.sheet || mode === "board" || !wornItems().length || (now && pending(now.status)) || (now?.spin_status && pending(now.spin_status))) return "";
-  if (now?.spin) return tr("Крути фигуру мышкой");
-  return now?.file ? tr("Это готовое фото. С 360° его можно крутить мышкой.") : tr("Это примерка. На фото появятся складки и тени.");
+  const finger = matchMedia("(pointer: coarse)").matches;
+  if (now?.spin) return finger ? tr("Крути фигуру пальцем") : tr("Крути фигуру мышкой");
+  return now?.file ? finger ? tr("Это готовое фото. С 360° его можно крутить пальцем.") : tr("Это готовое фото. С 360° его можно крутить мышкой.") : tr("Это примерка. На фото появятся складки и тени.");
 }
 
 /** Goes on without anything else coming off. */
@@ -722,6 +724,27 @@ $("log").onclick = () => {
     : call("wears", json({ itemIds: wornItems().map((i) => i.id) })).then(() => say(tr("Записано в «Историю»: неделю не буду советовать этот образ"))));
 };
 
+// ---- the small figure on a phone ----
+
+/** The same as in style.css: one column, so the figure goes out of sight above the closet. */
+const onPhone = matchMedia("(max-width: 700px) and (orientation: portrait), (max-width: 559px)");
+const mini = $<HTMLButtonElement>("mini"), stage = document.querySelector<HTMLElement>(".stage")!;
+let away = false;
+async function drawMini() {
+  mini.hidden = !away || !onPhone.matches || !state?.figure?.sheet;
+  if (mini.hidden) return;
+  const small = mini.querySelector("canvas")!, ctx = small.getContext("2d")!, key = page.wornKey(), look = currentLook()?.file;
+  const image = look ? await pixels(look) : await compose(wornItems(), tuckNow(), isSwapped(), styleOn(state)?.sheet);
+  if (key !== page.wornKey()) return; // changed meanwhile, the newer one is on its way
+  const whole = await createImageBitmap(image, 0, 0, COL, H);
+  ctx.clearRect(0, 0, small.width, small.height);
+  ctx.drawImage(whole, 0, 0, small.width, small.height);
+}
+mini.onclick = () => stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const showMini = () => void attempt(drawMini());
+new IntersectionObserver(([e]) => { away = e!.intersectionRatio < 0.3; stage.classList.toggle("away", away); showMini(); }, { threshold: 0.3 }).observe(stage);
+onPhone.addEventListener("change", showMini);
+
 // ---- sections and the backup ----
 
 function openPanel(name: string) {
@@ -729,6 +752,9 @@ function openPanel(name: string) {
   for (const b of document.querySelectorAll<HTMLElement>("[data-panel]")) b.setAttribute("aria-selected", String(b.dataset.panel === name));
   for (const p of document.querySelectorAll<HTMLElement>("[data-for]")) p.hidden = p.dataset.for !== name;
   if (name === "looks") renderLooks();
+  // On a phone the names of the sections stay at the top: a new one opens from its beginning.
+  const closet = document.querySelector(".closet")!;
+  if (onPhone.matches && closet.getBoundingClientRect().top < 0) closet.scrollIntoView();
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-panel]")) b.onclick = () => openPanel(b.dataset.panel!);
 // The section that was open before the page was reloaded.
