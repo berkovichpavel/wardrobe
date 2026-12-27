@@ -1,0 +1,9 @@
+{
+  "city": "Warsaw",
+  "country": "Poland",
+  "code": "PL",
+  "currency": "PLN",
+  "language": "pl",
+  "about": "a man",
+  "packing": ["residence", "lenses"]
+}
