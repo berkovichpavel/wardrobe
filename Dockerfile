@@ -27,7 +27,7 @@ COPY tsconfig.json LICENSE ./
 COPY src src
 COPY web web
 COPY example example
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=4600 DATA_DIR=/data/wardrobe DEMO_DIR=/data/demo CODEX_HOME=/data/codex CODEX_BIN=/opt/codex/bin/codex PATH=/opt/codex/bin:/usr/local/bin:/usr/bin:/bin
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=4600 DATA_DIR=/data/wardrobe DEMO_DIR=/data/demo CODEX_HOME=/data/codex CODEX_BIN=/opt/codex/bin/codex CLAUDE_DIR=/data/claude PATH=/opt/codex/bin:/usr/local/bin:/usr/bin:/bin
 USER wardrobe
 VOLUME /data
 EXPOSE 4600

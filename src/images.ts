@@ -23,6 +23,10 @@ export const toPng = (px: Uint8Array, w = W, h = H) =>
 export const flatten = (path: string) =>
   run([...FF, "-i", path, "-filter_complex", `color=0xdcdde2:s=${W}x${H}[b];[b][0]overlay=shortest=1`, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"]);
 
+/** Smaller to send; none is larger than a model takes. */
+export const asJpeg = (path: string) =>
+  run([...FF, "-i", path, "-vf", "scale='min(iw,4096)':-2", "-frames:v", "1", "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "3", "-"]);
+
 /** Several photos side by side on white, each whole in its own cell. */
 export function contactSheet(paths: string[]): Promise<Uint8Array> {
   const cell = 720, cols = Math.ceil(Math.sqrt(paths.length));

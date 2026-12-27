@@ -6,6 +6,7 @@ import { syncAlbum } from "./album.ts";
 import { advise, judge, pack } from "./advice.ts";
 import { makeBackup, restore } from "./backup.ts";
 import { problem } from "./chatgpt.ts";
+import { getClaude } from "./claude.ts";
 import { all, one, pathOf, run } from "./db.ts";
 import { findShops, greet, hunt, type Place, NOTHING, visit, type Liked } from "./ideas.ts";
 import { toJpeg } from "./images.ts";
@@ -549,6 +550,7 @@ const server = Bun.serve({
 });
 pump();
 void syncAlbum();
+void getClaude().catch((e: Error) => console.error(e.message));
 // Shops added before there were logos.
 for (const s of shops()) if (s.icon === null) void greet(s.url).then((g) => { if (g) run("UPDATE shops SET icon = ? WHERE id = ?", g.icon, s.id); }).catch(() => {});
 console.log(`${tr("Гардероб")}: http://localhost:${server.port}`);

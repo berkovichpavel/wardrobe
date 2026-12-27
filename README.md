@@ -144,17 +144,35 @@ Sides that no photo shows are guessed.
 
 ### In Docker: Windows, Linux, a server
 
-One image for Intel and ARM, with everything inside. Take `compose.yaml` and `.env.example` from here, copy the second to `.env` and write a password of at least 12 characters in it.
+One image for Intel and ARM, with everything inside. You need [Docker](https://docs.docker.com/get-started/get-docker/).
+
+**1. Start it.** Take `compose.yaml` and `.env.example` from here, copy the second to `.env` and write a password of at least 12 characters in it. Then:
 
 ```bash
 docker compose up -d
 ```
 
+**2. Allow sign-in by code in ChatGPT.** It is off by default. Open [ChatGPT → Settings → Security](https://chatgpt.com/settings/security) and turn on device code sign-in for Codex, at the bottom of the page. In a workspace of a company its admin may have to allow it.
+
+**3. Connect ChatGPT**, once:
+
 ```bash
 docker compose exec app codex login --device-auth
 ```
 
-The second command connects your ChatGPT, once: it shows a link and a code to enter in any browser. Device code sign-in has to be allowed in the security settings of ChatGPT. Open http://localhost:4600.
+It shows a link and a one-time code. Open the link in any browser, choose your account and enter the code within 15 minutes. If the page says that device code sign-in is off, go back to step 2 and run the command again. Give the code to nobody. After signing in you can turn the setting off again.
+
+**4. Open** http://localhost:4600 and enter your password.
+
+**Tokens.** Everything secret is in `.env`, which git ignores; `.env.example` has only empty lines. Both services work through the plans you already pay for, within their limits. Paid API keys are not needed, and the app does not pass them on.
+
+| | What to do | Plans |
+| --- | --- | --- |
+| **ChatGPT** draws and advises | the `codex login` command above | Plus, Pro and others with Codex |
+| | or `CODEX_ACCESS_TOKEN` in `.env` | only Business and Enterprise |
+| **Claude** advises, optional | `claude setup-token` on a computer with a browser, then `CLAUDE_CODE_OAUTH_TOKEN` in `.env` | Pro, Max, Team, Enterprise |
+
+After an edit of `.env` run `docker compose up -d` again. With a Claude token the app downloads Claude Code from Anthropic at the first start, about 300 MB.
 
 **On a server** point a domain at it, write it as `DOMAIN` in `.env`, open ports 80 and 443 and start it with HTTPS:
 
@@ -284,7 +302,7 @@ Texts in the code are Russian and go through `tr()`; the other languages are in 
 
 ## Good to know
 
-- It is used every day on macOS. The Docker image is newer: its build checks everything except drawing with a real ChatGPT account.
+- It is used every day on macOS. The Docker image is newer: drawing and advice were tried in it on a Mac, not yet on Windows.
 - The sets of popular shops are for Poland. Shops in other countries can be added by name or link.
 - Seams between layers can show in unusual combinations. A finished photo removes them.
 

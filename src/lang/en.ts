@@ -610,4 +610,7 @@ export default {
   "Нужно войти": "Sign in first",
   "Пароль": "Password",
   "Войти": "Sign in",
+  "Claude не дал ответа": "Claude gave no answer",
+  "Claude не подключён": "Claude is not connected",
+  "Claude не ответил вовремя": "Claude did not answer in time",
 } as Record<string, string>;

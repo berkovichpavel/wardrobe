@@ -14,14 +14,15 @@ const TIMEOUT = 6 * 60_000;
 const env = { ...process.env };
 delete env.OPENAI_API_KEY;
 delete env.CODEX_API_KEY;
-delete env.PASSWORD; // the one for our own page is none of its business
+for (const k of ["PASSWORD", "CLAUDE_CODE_OAUTH_TOKEN"]) delete env[k]; // none of its business
+if (!env.CODEX_ACCESS_TOKEN?.trim()) delete env.CODEX_ACCESS_TOKEN; // an empty line in .env
 
 /** Why generation cannot work right now, or null. In Russian: it is translated where it is shown. */
 export async function problem(): Promise<string | null> {
   if (!BIN) return ("Не нашёл Codex. Установи приложение ChatGPT для macOS.");
   const p = Bun.spawn([BIN, "login", "status"], { env, stdout: "pipe", stderr: "pipe" });
   const text = await new Response(p.stdout).text() + await new Response(p.stderr).text();
-  if (/using ChatGPT/i.test(text)) return null;
+  if (/using ChatGPT/i.test(text) || (env.CODEX_ACCESS_TOKEN && await p.exited === 0 && !/API key/i.test(text))) return null;
   return process.platform !== "darwin" ? "ChatGPT ещё не подключён. Выполни там, где запущен гардероб: docker compose exec app codex login --device-auth"
     : ("Codex не вошёл через ChatGPT. Открой приложение ChatGPT и войди в аккаунт.");
 }
