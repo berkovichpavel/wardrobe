@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гардероб</title>
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme-now") || "light"; // before the first paint, so that dark does not flash white</script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <section class="stage" aria-label="Примерка">
+      <header>
+        <div class="brand">
+          <h1>Гардероб</h1>
+          <div class="theme">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 0 0-14Z"/></svg>
+            <select id="theme" aria-label="Тема"></select>
+          </div>
+          <div class="theme">
+            <b id="lang-now"></b>
+            <select id="lang" aria-label="Язык"></select>
+          </div>
+        </div>
+        <div class="modes" id="modes" role="group" aria-label="Что показывать">
+          <button data-mode="board">Образ</button><button data-mode="me">На мне</button>
+        </div>
+        <div class="mine">
+          <button id="open-measures" aria-label="Мерки" aria-expanded="false" aria-controls="body-sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M6 14v-.5a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v.5M2.5 17h19v5h-19zM6.5 17v2M10 17v3M14 17v2M17.5 17v3"/></svg>
+          </button>
+          <button id="change-me" class="me"></button>
+        </div>
+      </header>
+      <div class="figure" id="figure" hidden>
+        <canvas id="canvas" width="384" height="1024" aria-label="Я в выбранных вещах"></canvas>
+      </div>
+      <div class="board" id="board" aria-label="Образ из выбранных вещей" hidden></div>
+      <div class="empty" id="empty"><p id="empty-text"></p><button id="empty-add" class="solid">Добавить моё фото</button></div>
+      <div class="rack" id="rack" role="group" aria-label="Надето: нажми, чтобы снять или вернуть" hidden></div>
+      <p id="status" role="status"></p>
+      <div class="dock" id="dock">
+        <button id="left" aria-label="Повернуть влево"><svg viewBox="0 0 20 20"><path d="M12 4 6 10l6 6"/></svg></button>
+        <span id="angle"></span>
+        <button id="right" aria-label="Повернуть вправо"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button>
+        <button id="tuck" class="choice" hidden></button>
+        <button id="log" hidden></button>
+        <button id="spin" hidden></button>
+        <button id="polish" class="solid"></button>
+      </div>
+      <div class="body-sheet" id="body-sheet" hidden>
+        <form id="measure-form">
+          <header><h2>Мерки</h2><button type="button" id="close-measures" aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+          <p>Заполни, что знаешь: пустое не мешает. Мерь сантиметровой лентой по телу, не натягивая. «Покупки» сверят мерки с таблицами размеров магазинов, для этого они уходят в ChatGPT.</p>
+          <div id="measure-fields"></div>
+          <div class="actions"><p id="measure-status" role="status"></p><button class="solid">Сохранить</button></div>
+        </form>
+      </div>
+      <div class="hair-sheet" id="hair-sheet" role="group" aria-label="Стрижка" hidden>
+        <header>
+          <h2>Стрижка</h2>
+          <button type="button" id="hair-left" aria-label="Повернуть влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+          <button type="button" id="hair-right" aria-label="Повернуть вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+          <button type="button" id="close-hair" aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+        </header>
+        <p id="hair-hat" hidden>Под шапкой новую стрижку не видно. <button type="button" id="hat-off">Снять шапку</button></p>
+        <div class="styles" id="styles" role="group" aria-label="Варианты"></div>
+        <div id="style-about" aria-live="polite"></div>
+        <form id="style-form">
+          <label>Пожелание, если есть<input name="wish" maxlength="200" placeholder="короче по бокам, без усов"></label>
+          <button class="solid"></button>
+        </form>
+        <p id="style-note"></p>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="today" id="today-card" aria-labelledby="today-title">
+        <div class="weather">
+          <div>
+            <h2 id="today-title">Что надеть сегодня</h2>
+            <p id="sky">Узнаю погоду…</p>
+          </div>
+          <strong id="degrees"></strong>
+        </div>
+        <form id="today">
+          <label>Город<input id="city" data-voice="replace" autocomplete="address-level2" maxlength="80" required></label>
+          <div class="asked" id="asked">
+            <label>Случай<input id="occasion" data-voice="add" placeholder="офис, свидание, прогулка" autocomplete="off" maxlength="400"></label>
+            <div id="recent" role="group" aria-label="Последние запросы" hidden></div>
+          </div>
+          <button class="solid" id="advise">Подобрать</button>
+        </form>
+        <div id="advice" aria-live="polite"></div>
+      </section>
+
+      <section class="closet">
+        <div class="laundry" id="translate" hidden>
+          <p id="translate-text" role="status"></p>
+          <button id="translate-go"></button>
+        </div>
+        <div class="panels" id="panels" role="tablist" aria-label="Разделы">
+          <button role="tab" data-panel="closet">Шкаф</button>
+          <button role="tab" data-panel="history">История</button>
+          <button role="tab" data-panel="trips">Сборы</button>
+          <button role="tab" data-panel="looks">Образы</button>
+          <button role="tab" data-panel="ideas">Покупки</button>
+        </div>
+
+        <div data-for="closet">
+          <header>
+            <label class="solid file">Добавить вещи<input type="file" id="add-items" accept="image/*,.heic" multiple></label>
+            <label class="file">Проверить покупку<input type="file" id="add-candidate" accept="image/*,.heic"></label>
+            <button id="hang" hidden></button>
+          </header>
+          <div id="buying"></div>
+          <div class="laundry" id="laundry" hidden>
+            <strong id="laundry-text"></strong>
+            <label><input type="checkbox" id="use-laundry">Учитывать в образах</label>
+            <button id="empty-laundry">Всё постирано</button>
+          </div>
+          <nav id="tabs" aria-label="Полки"></nav>
+          <div id="shelves"></div>
+          <footer>
+            <p id="backup-text"></p>
+            <a href="/api/backup" id="backup" class="button" download>Скачать копию</a>
+            <label class="file">Восстановить<input type="file" id="restore" accept=".tgz,.gz,application/gzip"></label>
+          </footer>
+        </div>
+
+        <div data-for="history" id="history"></div>
+
+        <div data-for="trips">
+          <form id="trip-form">
+            <label>Куда<input name="city" maxlength="80" placeholder="Гданьск" required></label>
+            <label>С<input type="date" id="trip-start" name="start" required></label>
+            <label>По<input type="date" id="trip-end" name="end" required></label>
+            <label>Зачем и что будешь делать<input name="purpose" data-voice="add" maxlength="400" autocomplete="off" placeholder="отпуск, два раза теннис, ужин в ресторане"></label>
+            <label>Где живёшь<select name="stay" required></select></label>
+            <label>Багаж<select name="bag" required></select></label>
+            <label>На чём едешь<select name="ride" required></select></label>
+            <label>Стирка на месте<select name="wash"><option value="no">Нет</option><option value="yes">Есть</option></select></label>
+            <button class="solid">Собрать</button>
+          </form>
+          <p class="error" id="trip-error"></p>
+          <div id="trips"></div>
+        </div>
+
+        <div data-for="ideas">
+          <div id="idea-tabs" role="group" aria-label="Что показывать"></div>
+          <div id="finds">
+            <form id="idea-form">
+              <label>Что ищем, если есть пожелание<textarea name="wish" data-voice="add" rows="3" maxlength="800" placeholder="кроссовки New Balance со скидкой, до 400 zł"></textarea></label>
+              <button class="solid"></button>
+            </form>
+            <div id="place" hidden><span id="place-label">Где искать</span><button type="button" id="place-choice" aria-labelledby="place-label place-choice"></button></div>
+            <p id="idea-note"></p>
+            <button type="button" id="idea-clear" hidden></button>
+            <p id="no-liked">Нажми ♡ у вещи, и она появится здесь.</p>
+            <div id="ideas"></div>
+          </div>
+          <div id="my-shops" hidden>
+            <form id="shop-form">
+              <label>Названия магазинов или ссылки<textarea name="links" data-voice="add" rows="1" maxlength="8000" placeholder="Sizeer, Bershka, Medicine" required></textarea></label>
+              <button class="solid">Подключить</button>
+            </form>
+            <p class="error" id="shop-error" role="alert"></p>
+            <p id="shop-note">Можно сразу несколько, через запятую. Незнакомое название ищу в интернете, это до пары минут.</p>
+            <button type="button" id="shop-search" hidden>Искать во всех моих магазинах</button>
+            <div id="shops"></div>
+            <div id="shop-sets"></div>
+          </div>
+        </div>
+
+        <div data-for="looks">
+          <p id="no-looks">Надень вещи и нажми «Сделать фото»: образ появится здесь.</p>
+          <div id="looks"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="lang-dialog">
+    <form method="dialog">
+      <h2>Язык</h2>
+      <p>На этом языке будут сайт, названия вещей и советы. Поменять можно в любой момент кнопкой рядом с названием.</p>
+      <div class="langs" id="lang-choices"></div>
+      <p class="error" id="lang-error"></p>
+    </form>
+  </dialog>
+  <dialog id="me-dialog">
+    <form id="me-form">
+      <h2 id="me-title"></h2>
+      <div class="shots">
+        <label class="shot"><span class="view"></span><input type="file" name="front" accept="image/*,.heic" required>Спереди<small>в полный рост</small></label>
+        <label class="shot"><span class="view"></span><input type="file" name="back" accept="image/*,.heic">Сзади<small>если есть</small></label>
+        <label class="shot"><span class="view"></span><input type="file" name="face" accept="image/*,.heic" multiple>Лицо крупно<small>до трёх фото: прямо, сбоку, затылок</small></label>
+      </div>
+      <label id="me-note">Что учесть в фигуре, если нужно<input name="note" maxlength="1200" placeholder="плечи шире, ноги внизу тоньше"></label>
+      <p id="me-hint"></p>
+      <p id="redo"></p>
+      <p class="error" id="me-error"></p>
+      <div class="actions">
+        <button type="button" id="me-cancel">Отмена</button>
+        <button class="solid">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="about-dialog">
+    <form id="about-form">
+      <h2 id="about-title"></h2>
+      <p id="about-hint"></p>
+      <label>Описание<textarea id="about-text" data-voice="add" rows="5" maxlength="400"></textarea></label>
+      <div class="actions">
+        <button type="button" id="about-cancel">Отмена</button>
+        <button class="solid">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="add-dialog">
+    <form id="add-form">
+      <h2 id="add-title"></h2>
+      <p><span id="add-hint"></span> <a href="/guide" target="_blank">Как снимать</a></p>
+      <div id="add-list"></div>
+      <label id="add-price-label">Цена, если хочешь учесть<input id="add-price" maxlength="40" placeholder="249 zł"></label>
+      <p class="error" id="add-error"></p>
+      <div class="actions">
+        <p id="add-cost"></p>
+        <button type="button" id="add-cancel">Отмена</button>
+        <button class="solid" id="add-submit">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./app.ts"></script>
+</body>
+</html>
