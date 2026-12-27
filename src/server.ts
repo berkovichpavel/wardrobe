@@ -6,7 +6,8 @@ import { syncAlbum } from "./album.ts";
 import { advise, judge, pack } from "./advice.ts";
 import { makeBackup, restore } from "./backup.ts";
 import { problem } from "./chatgpt.ts";
-import { getClaude } from "./claude.ts";
+import { getClaude, hasClaude } from "./claude.ts";
+import { adviser, chooseAdviser, isAdviser } from "./consult.ts";
 import { all, one, pathOf, run } from "./db.ts";
 import { findShops, greet, hunt, type Place, NOTHING, visit, type Liked } from "./ideas.ts";
 import { toJpeg } from "./images.ts";
@@ -111,6 +112,7 @@ function state(): State {
   wears: wears(),
   use_laundry: meta("use_laundry") === "1",
   matching: Object.fromEntries(matching),
+  adviser: hasClaude() ? adviser() : null,
   backup_at: Number(one<{ value: string }>("SELECT value FROM meta WHERE key = 'backup_at'")?.value ?? 0) || null,
   };
 }
@@ -270,6 +272,12 @@ async function api(req: Request, path: string): Promise<Response> {
     if (!isLang(lang)) throw new Bad(tr("Нет такого языка"));
     if (work.running) throw new Bad(tr("Дождись конца перевода"), 409);
     choose(lang);
+    return ok();
+  }
+  if (route === "PUT adviser") {
+    const { adviser: next } = await req.json() as { adviser?: unknown };
+    if (!isAdviser(next) || !hasClaude()) throw new Bad(tr("Claude не подключён"));
+    chooseAdviser(next);
     return ok();
   }
   if (route === "POST translate") {

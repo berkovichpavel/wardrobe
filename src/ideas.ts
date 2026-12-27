@@ -1,7 +1,7 @@
-/** What to buy to make better outfits: ChatGPT looks through the shops, the finds are shown on the user with their own clothes. */
+/** What to buy to make better outfits: ChatGPT or Claude looks through the shops, the finds are shown on the user with their own clothes. */
 import { lookup } from "node:dns/promises";
 import { check, list, DRESSING, waysToWear } from "./advice.ts";
-import { askWeb } from "./chatgpt.ts";
+import { askWeb } from "./consult.ts";
 import { learn, rules } from "./stylist.ts";
 import { toJpeg } from "./images.ts";
 import { describeMeasures, type Measures } from "./measures.ts";

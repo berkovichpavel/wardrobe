@@ -10,6 +10,7 @@ test("Claude gets the token of the plan and no key that is billed apart", () => 
 test("the answer is found among other lines, an error is told", () => {
   const line = (o: object) => JSON.stringify({ type: "result", ...o });
   expect(readAnswer<{ a: number }>(`noise\n{"type":"system"}\n${line({ structured_output: { a: 1 } })}\n`)).toEqual({ a: 1 });
+  expect(readAnswer<object>(line({ structured_output: { missing: '""', list: [{ why: "a" }, { why: "''" }] } }))).toEqual({ missing: "", list: [{ why: "a" }, { why: "" }] });
   expect(() => readAnswer(line({ is_error: true, result: "limit reached" }))).toThrow("limit reached");
   expect(() => readAnswer("")).toThrow();
 });

@@ -1,5 +1,5 @@
 /** What to wear by the weather alone, day by day: the adviser does not know the wardrobe. The outfits are then put together to fit, see pack() in advice.ts. */
-import { ask } from "./chatgpt.ts";
+import { ask } from "./consult.ts";
 import { IN_ENGLISH, inEnglish, language, tr, YOU } from "./i18n.ts";
 import { rulesFrom } from "./settings.ts";
 

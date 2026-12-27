@@ -455,7 +455,7 @@ export default {
   "Нет": "Nie",
   "Есть": "Tak",
   "Что ищем, если есть пожелание": "Czego szukamy, jeśli masz życzenie",
-  "Заполни, что знаешь: пустое не мешает. Мерь сантиметровой лентой по телу, не натягивая. «Покупки» сверят мерки с таблицами размеров магазинов, для этого они уходят в ChatGPT.": "Wypełnij to, co wiesz, puste pola nie przeszkadzają. Mierz miarką krawiecką po ciele, bez naciągania. „Zakupy” porównają wymiary z tabelami rozmiarów sklepów, w tym celu trafiają one do ChatGPT.",
+  "Заполни, что знаешь: пустое не мешает. Мерь сантиметровой лентой по телу, не натягивая. «Покупки» сверят мерки с таблицами размеров магазинов, для этого они уходят в ChatGPT или Claude.": "Wypełnij to, co wiesz, puste pola nie przeszkadzają. Mierz miarką krawiecką po ciele, bez naciągania. „Zakupy” porównają wymiary z tabelami rozmiarów sklepów, w tym celu trafiają one do ChatGPT lub Claude.",
   "Сохранить": "Zapisz",
   "Пожелание, если есть": "Życzenie, jeśli jest",
   "Надень вещи и нажми «Сделать фото»: образ появится здесь.": "Załóż ubrania i naciśnij „Zrób zdjęcie”: zestaw pojawi się tutaj.",
@@ -613,4 +613,5 @@ export default {
   "Claude не дал ответа": "Claude nie odpowiedział",
   "Claude не подключён": "Claude nie jest połączony",
   "Claude не ответил вовремя": "Claude nie odpowiedział na czas",
+  "Советует": "Doradza",
 } as Record<string, string>;

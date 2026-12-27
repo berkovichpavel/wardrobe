@@ -491,9 +491,17 @@ dialog p:empty { display: none; }
 .shop-set .every:hover { color: var(--ink); }
 #place { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin-top: 12px; color: var(--dim); font-size: 14px; }
 .new-shop { padding: 3px 10px; border-radius: 999px; background: var(--raised); font-weight: 550; }
+/* Part of the sentence, not one more button. */
+.adviser { display: flex; align-items: baseline; gap: 2px; width: fit-content; margin-top: 10px; color: var(--dim); font-size: 14px; }
+.search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.search-row .adviser { margin-top: 12px; }
+.adviser .choice { gap: 7px; padding: 3px 9px 4px 6px; border-radius: 10px; background: none; color: var(--ink); }
+.adviser .choice:is(:hover, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.adviser .choice::after { width: 5px; height: 5px; margin-top: -3px; border-width: 0 1.5px 1.5px 0; }
+.adviser .choice[aria-expanded=true]::after { margin-top: 3px; }
 #place-choice { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px; color: var(--ink); }
-:is(#place-choice, .choice)::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); opacity: .6; transition: transform .2s var(--ease), margin .2s; }
-:is(#place-choice, .choice)[aria-expanded=true]::after { margin-top: 4px; transform: rotate(225deg); }
+#place-choice::after, .choice::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); opacity: .6; transition: transform .2s var(--ease), margin .2s; }
+#place-choice[aria-expanded=true]::after, .choice[aria-expanded=true]::after { margin-top: 4px; transform: rotate(225deg); }
 
 /* A list of choices, in place of the system one */
 .choice { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; text-align: left; }

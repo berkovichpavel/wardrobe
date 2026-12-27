@@ -145,6 +145,8 @@
 - `src/heads.ts`: другая стрижка на той же фигуре
 - `src/prompts.ts`: тексты запросов
 - `src/chatgpt.ts`: вызов Codex
+- `src/claude.ts`, `src/consult.ts`: вызов Claude Code и выбор, кто советует
+- `src/access.ts`, `Dockerfile`, `compose.yaml`: пароль и запуск на других компьютерах
 - `src/advice.ts`, `src/weather.ts`: советы, оценка покупки, сборы и прогноз
 - `src/adviser.ts`, `src/adviser.md`: какие слои нужны по погоде
 - `src/packing.ts`, `src/packer.md`: что и сколько класть в сумку

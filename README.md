@@ -9,7 +9,7 @@ Photograph yourself and your clothes once, then change outfits instantly, as in 
 
 [![Bun](https://img.shields.io/badge/Bun-1.4-14151a?logo=bun)](https://bun.sh)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-![Docker](https://img.shields.io/badge/macOS-or_Docker-555?logo=docker&logoColor=white)
+![macOS, Windows, Linux](https://img.shields.io/badge/macOS_%7C_Windows_%7C_Linux-555)
 ![No API keys](https://img.shields.io/badge/API_keys-none-1c7a4d)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -21,7 +21,7 @@ Photograph yourself and your clothes once, then change outfits instantly, as in 
 
 ---
 
-Pictures and advice come from ChatGPT through **your own subscription**, using the Codex CLI inside the ChatGPT app. There are no API keys and no separate bill. A garment is drawn once, in a minute or two; after that changing clothes happens in the browser and uses nothing.
+Pictures and advice come from ChatGPT through **your own subscription**, using Codex. If you like, Claude can be a second adviser, through a Claude subscription. There are no API keys and no separate bill. A garment is drawn once, in a minute or two; after that changing clothes happens in the browser and uses nothing.
 
 ## Try the demo
 
@@ -120,9 +120,9 @@ The app asks for a language on the first visit and generates names and advice on
 
 ## Set up your own
 
-There are two ways: directly on a Mac, or [in Docker](#in-docker-windows-linux-a-server) on anything else.
+You need a ChatGPT plan that includes Codex, and a computer: Mac, Windows or Linux. A Mac can run it directly, as below. Windows, Linux and a server run it [in Docker](#in-docker-windows-linux-a-server).
 
-On a Mac you need:
+For a Mac without Docker:
 
 - the ChatGPT app, signed in to a plan that includes Codex
 - [Bun](https://bun.sh) and [ffmpeg](https://ffmpeg.org)
@@ -171,6 +171,8 @@ It shows a link and a one-time code. Open the link in any browser, choose your a
 | **ChatGPT** draws and advises | the `codex login` command above | Plus, Pro and others with Codex |
 | | or `CODEX_ACCESS_TOKEN` in `.env` | only Business and Enterprise |
 | **Claude** advises, optional | `claude setup-token` on a computer with a browser, then `CLAUDE_CODE_OAUTH_TOKEN` in `.env` | Pro, Max, Team, Enterprise |
+
+**Who advises.** With a Claude token a choice "Advice by: ChatGPT / Claude" appears at outfits for today, packing and shopping; it covers the verdict before buying too. Pictures, descriptions of garments and translations always come from ChatGPT.
 
 After an edit of `.env` run `docker compose up -d` again. With a Claude token the app downloads Claude Code from Anthropic at the first start, about 300 MB.
 
@@ -235,7 +237,7 @@ mkdir -p data && cp settings.example.json data/settings.json
 
 The server answers only on your computer, unless you put it on a site of your own, behind a password. Photos, pictures and the database stay in `data/`, which git ignores. This is what leaves it:
 
-- photos and descriptions go to ChatGPT when something is generated or advised;
+- photos and descriptions go to ChatGPT when something is generated or advised, and to Claude when you choose it as the adviser;
 - the city goes to [Open-Meteo](https://open-meteo.com) for the weather;
 - dictation, if you use it in Chrome, goes to Google;
 - shop pages are opened to check prices and photos, and your browser loads the logos of your shops.
@@ -255,7 +257,7 @@ flowchart TD
     D --> E[("<b>Your closet on disk</b><br>finished pictures and descriptions")]
     C --> E
     E --> F["<b>Your browser dresses the figure</b><br>layer by layer, instantly"]
-    E --> H["<b>ChatGPT advises</b><br>outfits, shopping, packing"]
+    E --> H["<b>ChatGPT or Claude advises</b><br>outfits, shopping, packing"]
     H --> F
     classDef gpt fill:#ece9fd,stroke:#6a5fd0,color:#2b2560
     classDef pc fill:#dff5ec,stroke:#12805c,color:#06382b
@@ -278,6 +280,8 @@ The prompts are the smaller part. Every picture is generated separately, and the
 | `src/layers.ts`, `src/body.ts` | Cutting out, alignment, order and trimming of layers |
 | `src/heads.ts`, `src/closeup.ts` | Haircuts, and the figure seen from near |
 | `src/prompts.ts`, `src/chatgpt.ts`, `src/queue.ts` | Texts for generation, the call to Codex, a queue of up to three at once |
+| `src/consult.ts`, `src/claude.ts` | Who advises, the call to Claude Code |
+| `src/access.ts`, `Dockerfile`, `compose.yaml` | The password, and running on other computers |
 | `src/stylist.ts`, `src/advice.ts`, `src/eyes.ts` | Descriptions of clothes, outfits, a look at the result |
 | `src/ideas.ts`, `src/shops.ts`, `src/catalog.ts` | Search for clothes, favourite shops, popular shops of Poland |
 | `src/adviser.ts`, `src/packing.ts`, `src/weather.ts` | Layers by the weather, the checklist, the forecast |

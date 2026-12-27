@@ -1,6 +1,6 @@
 import { unlink } from "node:fs/promises";
 import { adviseLayers, layersSaid, layerWords } from "./adviser.ts";
-import { ask } from "./chatgpt.ts";
+import { ask } from "./consult.ts";
 import { pathOf } from "./db.ts";
 import { lineUp } from "./eyes.ts";
 import { BAGS, checklist, KEYS, lacking, RIDES, STAYS, WARM, type Judged, type Lesson, type TripInfo } from "./packing.ts";

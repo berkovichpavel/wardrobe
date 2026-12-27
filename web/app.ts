@@ -7,6 +7,7 @@ import { renderBuying } from "./buying.ts";
 import { $, el, json, dateWithin, outfitButton, request, say, today, type Page } from "./dom.ts";
 import { renderHistory, timesWorn } from "./history.ts";
 import { initMeasures, renderMeasures } from "./measures.ts";
+import { initAdviser, renderAdviser } from "./adviser.ts";
 import { menuButton, menuSelect, opensMenu, type Entry } from "./menu.ts";
 import { normalize } from "./photo.ts";
 import { choosePlace, initIdeas, renderIdeas, showIdeas } from "./ideas.ts";
@@ -578,6 +579,7 @@ function render() {
   renderLaundry();
   renderAdvice();
   renderBuying(page);
+  renderAdviser(page);
   renderIdeas(page);
   renderMeasures(page);
   renderShops(page, (place) => {
@@ -1055,6 +1057,7 @@ const pick = initAdd(page);
 initTrips(page);
 initStyles(page);
 initIdeas(page);
+initAdviser(page);
 initShops(page);
 initMeasures(page);
 initVoice();

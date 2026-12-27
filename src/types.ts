@@ -98,6 +98,9 @@ export type Idea = { id: string; name: string; kind: Kind; shop: string; url: st
 /** A shop the user likes. open: 1 when its site lets programs in, so that prices and photos can be checked. */
 export type Shop = { id: string; name: string; url: string; open: number; /** Address of the logo named on its page, empty when there is none, null until it was looked for. */ icon: string | null; created_at: number };
 export type Hunt = { status: "running" | "done" | "failed"; wish: string; error: string | null; at: number };
+/** Who can advise. */
+export const ADVISERS = { chatgpt: "ChatGPT", claude: "Claude" } as const;
+export type Adviser = keyof typeof ADVISERS;
 export type State = {
   problem: string | null; figure: Figure | null; items: Item[]; looks: Look[]; styles: Style[]; ideas: Idea[]; shops: Shop[]; /** Two letters, for the popular shops. */ country: string; measures: Measures; hunt: Hunt | null; wears: Wear[]; trips: Trip[];
   /** Outfits may use what is in the laundry. */
@@ -108,6 +111,8 @@ export type State = {
   lang: Lang | null;
   /** How many generated texts are not in this language yet, and the translation if one is going on. */
   untranslated: number; translating: { running: boolean; error: string | null };
+  /** Who advises, null when there is nobody to choose from. */
+  adviser: Adviser | null;
   /** When a copy was last downloaded. */
   backup_at: number | null;
 };

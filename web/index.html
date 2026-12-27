@@ -52,7 +52,7 @@
       <div class="body-sheet" id="body-sheet" hidden>
         <form id="measure-form">
           <header><h2>Мерки</h2><button type="button" id="close-measures" aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
-          <p>Заполни, что знаешь: пустое не мешает. Мерь сантиметровой лентой по телу, не натягивая. «Покупки» сверят мерки с таблицами размеров магазинов, для этого они уходят в ChatGPT.</p>
+          <p>Заполни, что знаешь: пустое не мешает. Мерь сантиметровой лентой по телу, не натягивая. «Покупки» сверят мерки с таблицами размеров магазинов, для этого они уходят в ChatGPT или Claude.</p>
           <div id="measure-fields"></div>
           <div class="actions"><p id="measure-status" role="status"></p><button class="solid">Сохранить</button></div>
         </form>
@@ -92,6 +92,7 @@
           </div>
           <button class="solid" id="advise">Подобрать</button>
         </form>
+        <div class="adviser" data-adviser hidden></div>
         <div id="advice" aria-live="polite"></div>
       </section>
 
@@ -143,6 +144,7 @@
             <label>Стирка на месте<select name="wash"><option value="no">Нет</option><option value="yes">Есть</option></select></label>
             <button class="solid">Собрать</button>
           </form>
+          <div class="adviser" data-adviser hidden></div>
           <p class="error" id="trip-error"></p>
           <div id="trips"></div>
         </div>
@@ -154,7 +156,10 @@
               <label>Что ищем, если есть пожелание<textarea name="wish" data-voice="add" rows="3" maxlength="800" placeholder="кроссовки New Balance со скидкой, до 400 zł"></textarea></label>
               <button class="solid"></button>
             </form>
-            <div id="place" hidden><span id="place-label">Где искать</span><button type="button" id="place-choice" aria-labelledby="place-label place-choice"></button></div>
+            <div class="search-row">
+              <div id="place" hidden><span id="place-label">Где искать</span><button type="button" id="place-choice" aria-labelledby="place-label place-choice"></button></div>
+              <div class="adviser" data-adviser hidden></div>
+            </div>
             <p id="idea-note"></p>
             <button type="button" id="idea-clear" hidden></button>
             <p id="no-liked">Нажми ♡ у вещи, и она появится здесь.</p>

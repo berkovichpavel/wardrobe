@@ -44,13 +44,17 @@ export async function getClaude(): Promise<void> {
   console.log(`Claude Code ${VERSION}: ready`);
 }
 
+/** Asked for an empty text, Claude sometimes writes a pair of quotes. */
+const tidy = (v: unknown): unknown => v === '""' || v === "''" ? "" : Array.isArray(v) ? v.map(tidy)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidy(x)])) : v;
+
 /** The answer among the lines that Claude Code prints. */
 export function readAnswer<T>(out: string): T {
   for (const line of out.split("\n")) {
     let e: any;
     try { e = JSON.parse(line); } catch { continue; }
     if (e.type !== "result") continue;
-    if (!e.is_error && e.structured_output) return e.structured_output as T;
+    if (!e.is_error && e.structured_output) return tidy(e.structured_output) as T;
     throw new Error(String(e.result || e.errors?.[0] || tr("Claude не дал ответа")).slice(0, 400));
   }
   throw new Error(tr("Claude не дал ответа"));

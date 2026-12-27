@@ -9,7 +9,7 @@
 
 [![Bun](https://img.shields.io/badge/Bun-1.4-14151a?logo=bun)](https://bun.sh)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-![Docker](https://img.shields.io/badge/macOS-or_Docker-555?logo=docker&logoColor=white)
+![macOS, Windows, Linux](https://img.shields.io/badge/macOS_%7C_Windows_%7C_Linux-555)
 ![Без ключей](https://img.shields.io/badge/API_keys-none-1c7a4d)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -21,7 +21,7 @@
 
 ---
 
-Картинки и советы делает ChatGPT по **твоей подписке**, через Codex из приложения ChatGPT. Ключей и отдельной оплаты нет. Вещь рисуется один раз, за минуту-две, а переодевает уже браузер, и лимит на это не тратится.
+Картинки и советы делает ChatGPT по **твоей подписке**, через Codex. По желанию вторым советчиком может быть Claude, по подписке Claude. Ключей и отдельной оплаты нет. Вещь рисуется один раз, за минуту-две, а переодевает уже браузер, и лимит на это не тратится.
 
 ## Попробовать демо
 
@@ -120,9 +120,9 @@ bun run demo
 
 ## Запустить своё
 
-Есть два способа: прямо на Mac или [в Docker](#в-docker-windows-linux-сервер) на любом другом компьютере.
+Нужны подписка ChatGPT, в которой есть Codex, и компьютер: Mac, Windows или Linux. На Mac можно запустить напрямую, как ниже. На Windows, Linux и сервере гардероб работает [в Docker](#в-docker-windows-linux-сервер).
 
-На Mac понадобятся:
+Для Mac без Docker:
 
 - приложение ChatGPT со входом в аккаунт, в подписке которого есть Codex
 - [Bun](https://bun.sh) и [ffmpeg](https://ffmpeg.org)
@@ -171,6 +171,8 @@ docker compose exec app codex login --device-auth
 | **ChatGPT** рисует и советует | команда `codex login` выше | Plus, Pro и другие, где есть Codex |
 | | или `CODEX_ACCESS_TOKEN` в `.env` | только Business и Enterprise |
 | **Claude** советует, необязательно | `claude setup-token` на компьютере с браузером, потом `CLAUDE_CODE_OAUTH_TOKEN` в `.env` | Pro, Max, Team, Enterprise |
+
+**Кто советует.** С токеном Claude у образов на сегодня, сборов и покупок появляется выбор «Советует: ChatGPT / Claude»; он действует и на вердикт перед покупкой. Картинки, описания вещей и переводы всегда делает ChatGPT.
 
 После правки `.env` запусти `docker compose up -d` ещё раз. С токеном Claude приложение при первом запуске скачает Claude Code у Anthropic, около 300 МБ.
 
@@ -235,7 +237,7 @@ mkdir -p data && cp settings.example.json data/settings.json
 
 Сервер отвечает только на твоём компьютере, если ты сам не выложишь его на свой сайт, под паролем. Фото, картинки и база лежат в `data/`, git эту папку не видит. Наружу уходит вот что:
 
-- фото и описания: в ChatGPT, когда что-то генерируется или советуется;
+- фото и описания: в ChatGPT, когда что-то генерируется или советуется, и в Claude, если ты выбрал его советчиком;
 - город: в [Open-Meteo](https://open-meteo.com) за погодой;
 - диктовка, если пользуешься ею в Chrome: в Google;
 - страницы магазинов открываются, чтобы сверить цены и фото, а браузер загружает логотипы твоих магазинов.
@@ -255,7 +257,7 @@ flowchart TD
     D --> E[("<b>Твой шкаф на диске</b><br>готовые картинки и описания")]
     C --> E
     E --> F["<b>Браузер одевает фигуру</b><br>слой за слоем, мгновенно"]
-    E --> H["<b>ChatGPT советует</b><br>образы, покупки, сборы"]
+    E --> H["<b>ChatGPT или Claude советует</b><br>образы, покупки, сборы"]
     H --> F
     classDef gpt fill:#ece9fd,stroke:#6a5fd0,color:#2b2560
     classDef pc fill:#dff5ec,stroke:#12805c,color:#06382b
