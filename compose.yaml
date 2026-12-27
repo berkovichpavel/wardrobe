@@ -1,0 +1,26 @@
+# On any computer:       docker compose up -d                     and open http://localhost:4600
+# On a server, by HTTPS: docker compose --profile site up -d      and open https://DOMAIN
+# PASSWORD, DOMAIN and TZ are in .env, see .env.example
+services:
+  app:
+    image: ghcr.io/berkovichpavel/wardrobe:latest
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      PASSWORD: ${PASSWORD:?write PASSWORD in .env, at least 12 characters}
+      SITE: ${DOMAIN:+https://$DOMAIN}
+      TZ: ${TZ:-Europe/Warsaw}
+    ports: ["127.0.0.1:4600:4600"] # this computer only; the internet comes through caddy
+    volumes: ["data:/data"]
+  caddy:
+    profiles: [site]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:4600
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    depends_on: [app]
+volumes:
+  data:
+  caddy:

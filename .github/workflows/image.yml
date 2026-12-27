@@ -1,0 +1,58 @@
+name: image
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+env: { IMAGE: ghcr.io/berkovichpavel/wardrobe }
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --build-arg TARGETARCH=${{ matrix.arch }} -t "$IMAGE:${{ matrix.arch }}" .
+      - name: The tests pass inside the image
+        run: docker run --rm -e NODE_ENV=test "$IMAGE:${{ matrix.arch }}" bun test
+      - name: Codex starts and has the options the app uses
+        run: |
+          docker run --rm "$IMAGE:${{ matrix.arch }}" codex --version
+          docker run --rm "$IMAGE:${{ matrix.arch }}" codex exec --help > help.txt
+          for o in --json --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --effort --output-schema --web-search --disable; do grep -q -- "$o" help.txt || { echo "no $o"; exit 1; }; done
+          docker run --rm "$IMAGE:${{ matrix.arch }}" codex login --help | grep -q -- --device-auth
+      - name: The app runs, keeps strangers out and survives a restart
+        run: |
+          echo "PASSWORD=only-for-this-test" > .env
+          docker tag "$IMAGE:${{ matrix.arch }}" "$IMAGE:latest"
+          docker compose up -d --no-build --pull never --wait
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code localhost:4600/)" = 200
+          test "$(code localhost:4600/api/state)" = 401
+          test "$(code -H 'Host: evil.example' localhost:4600/api/state)" = 403
+          test "$(code -H 'Content-Type: application/json' -d '{"password":"wrong"}' localhost:4600/api/login)" = 401
+          test "$(code -c jar -H 'Content-Type: application/json' -d '{"password":"only-for-this-test"}' localhost:4600/api/login)" = 200
+          curl -sf -b jar localhost:4600/api/state | grep -q device-auth
+          curl -sf -b jar -o copy.tgz localhost:4600/api/backup
+          test "$(code -b jar -X POST --data-binary @copy.tgz localhost:4600/api/restore)" = 200
+          docker compose restart && docker compose up -d --no-build --pull never --wait
+          test "$(code -b jar localhost:4600/api/state)" = 200
+          docker compose down -v
+      - name: Publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:${{ matrix.arch }}"
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions: { packages: write }
+    steps:
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" "$IMAGE:amd64" "$IMAGE:arm64"

@@ -17,6 +17,7 @@ export function say(text = "", error = false) {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/${path}`, init);
+  if (res.status === 401 && path !== "login") location.assign("/login");
   const body = await res.json();
   if (!res.ok) throw new Error(body.error ?? tr("Ошибка {0}", res.status));
   return body;

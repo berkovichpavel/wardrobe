@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterAll, expect, test } from "bun:test";
 import { existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -8,6 +8,11 @@ import { all, DATA, pathOf, run } from "./db.ts";
 
 // Other tests share this folder and may come later.
 process.on("exit", () => rmSync(dirname(DATA), { recursive: true, force: true }));
+// The order differs from one computer to another, so nothing of this file may be left for them.
+afterAll(() => {
+  run("DELETE FROM items");
+  for (const own of ["settings.json", "packer.md", "rules"]) rmSync(join(DATA, own), { recursive: true, force: true });
+});
 
 run("DELETE FROM items");
 const add = (id: string) => run("INSERT INTO items (id, photo, name, status, created_at) VALUES (?, ?, 'вещь', 'done', 1)", id, `${id}.jpg`);

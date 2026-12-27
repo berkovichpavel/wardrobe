@@ -605,4 +605,9 @@ export default {
   "Снять шапку": "Take off the hat",
   "Варианты": "Options",
   "Сделать чётче: одна генерация": "Make it sharper: one generation",
+  "ChatGPT ещё не подключён. Выполни там, где запущен гардероб: docker compose exec app codex login --device-auth": "ChatGPT is not connected yet. Run this where the wardrobe is running: docker compose exec app codex login --device-auth",
+  "Неверный пароль": "Wrong password",
+  "Нужно войти": "Sign in first",
+  "Пароль": "Password",
+  "Войти": "Sign in",
 } as Record<string, string>;

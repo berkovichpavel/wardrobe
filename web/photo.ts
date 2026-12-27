@@ -4,7 +4,7 @@ async function decode(file: Blob): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    // Chrome cannot read iPhone HEIC; the server converts it with macOS sips.
+    // Chrome cannot read iPhone HEIC; the server converts it.
     const res = await fetch("/api/convert", { method: "POST", body: file });
     if (!res.ok) throw new Error((await res.json()).error);
     return createImageBitmap(await res.blob(), { imageOrientation: "from-image" });

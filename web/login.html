@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гардероб</title>
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme-now") || "light";</script>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .login { min-height: 100dvh; display: grid; place-content: center; gap: 14px; padding: 24px; }
+    .login input { width: min(320px, 80vw); padding: 11px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+    .login p { min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <form class="login" id="login">
+    <h1>Гардероб</h1>
+    <input type="password" name="password" autocomplete="current-password" aria-label="Пароль" placeholder="Пароль" required autofocus>
+    <button class="solid">Войти</button>
+    <p id="status" role="status"></p>
+  </form>
+  <script type="module" src="./login.ts"></script>
+</body>
+</html>

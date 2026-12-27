@@ -34,12 +34,12 @@ export function contactSheet(paths: string[]): Promise<Uint8Array> {
     "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"]);
 }
 
-/** HEIC and friends -> JPEG with the tool built into macOS. */
+/** HEIC -> JPEG with the tool built into macOS, or with libheif elsewhere. */
 export async function toJpeg(bytes: Uint8Array): Promise<Uint8Array> {
   const src = join(tmpdir(), `wardrobe-${crypto.randomUUID()}`), dst = `${src}.jpg`;
   await Bun.write(src, bytes);
   try {
-    await run(["sips", "-s", "format", "jpeg", src, "--out", dst]);
+    await run(Bun.which("sips") ? ["sips", "-s", "format", "jpeg", src, "--out", dst] : ["heif-convert", "-q", "92", src, dst]);
     return await Bun.file(dst).bytes();
   } finally {
     await Promise.all([src, dst].map((f) => unlink(f).catch(() => {})));

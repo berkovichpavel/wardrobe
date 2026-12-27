@@ -1,0 +1,11 @@
+# Only what is named here gets into the image: photos and settings never do.
+*
+!package.json
+!bun.lock
+!tsconfig.json
+!LICENSE
+!src
+!web
+!example
+.DS_Store
+**/.DS_Store

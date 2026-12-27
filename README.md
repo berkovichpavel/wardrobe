@@ -2,14 +2,14 @@
 
 # Wardrobe
 
-**A personal fitting room that runs on your own Mac.**<br>
+**A personal fitting room that runs on your own computer.**<br>
 Photograph yourself and your clothes once, then change outfits instantly, as in a game.
 
 **English** · [Русский](README.ru.md)
 
 [![Bun](https://img.shields.io/badge/Bun-1.4-14151a?logo=bun)](https://bun.sh)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-![macOS](https://img.shields.io/badge/macOS-only-555?logo=apple)
+![Docker](https://img.shields.io/badge/macOS-or_Docker-555?logo=docker&logoColor=white)
 ![No API keys](https://img.shields.io/badge/API_keys-none-1c7a4d)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -120,9 +120,10 @@ The app asks for a language on the first visit and generates names and advice on
 
 ## Set up your own
 
-You need:
+There are two ways: directly on a Mac, or [in Docker](#in-docker-windows-linux-a-server) on anything else.
 
-- macOS
+On a Mac you need:
+
 - the ChatGPT app, signed in to a plan that includes Codex
 - [Bun](https://bun.sh) and [ffmpeg](https://ffmpeg.org)
 
@@ -140,6 +141,32 @@ Open http://localhost:4600 and add photos of yourself, then of your clothes. The
 | **A garment on you** | Optional, but it shows the real length and width. |
 
 Sides that no photo shows are guessed.
+
+### In Docker: Windows, Linux, a server
+
+One image for Intel and ARM, with everything inside. Take `compose.yaml` and `.env.example` from here, copy the second to `.env` and write a password of at least 12 characters in it.
+
+```bash
+docker compose up -d
+```
+
+```bash
+docker compose exec app codex login --device-auth
+```
+
+The second command connects your ChatGPT, once: it shows a link and a code to enter in any browser. Device code sign-in has to be allowed in the security settings of ChatGPT. Open http://localhost:4600.
+
+**On a server** point a domain at it, write it as `DOMAIN` in `.env`, open ports 80 and 443 and start it with HTTPS:
+
+```bash
+docker compose --profile site up -d
+```
+
+- **Moving in:** save everything with the button at the bottom of the closet, then restore that archive at the new place.
+- **Updating:** `docker compose pull`, then the same `up` command. The wardrobe is in the volume `data` and stays.
+- **The demo:** `docker compose run --rm -e PORT=4601 -p 127.0.0.1:4601:4601 app bun src/demo.ts`
+- Sign in to ChatGPT separately on every machine, do not copy `auth.json` between them. The sign-in is kept in the volume: whoever controls the server can use it.
+- It is for one person. Do not share your ChatGPT with others through it.
 
 <details>
 <summary><b>What uses your ChatGPT limits</b></summary>
@@ -188,7 +215,7 @@ mkdir -p data && cp settings.example.json data/settings.json
 
 ## Privacy
 
-The server answers only on your computer. Photos, pictures and the database stay in `data/`, which git ignores. This is what leaves it:
+The server answers only on your computer, unless you put it on a site of your own, behind a password. Photos, pictures and the database stay in `data/`, which git ignores. This is what leaves it:
 
 - photos and descriptions go to ChatGPT when something is generated or advised;
 - the city goes to [Open-Meteo](https://open-meteo.com) for the weather;
@@ -257,7 +284,7 @@ Texts in the code are Russian and go through `tr()`; the other languages are in 
 
 ## Good to know
 
-- It works only on macOS: it uses the ChatGPT app and the built-in `sips`.
+- It is used every day on macOS. The Docker image is newer: its build checks everything except drawing with a real ChatGPT account.
 - The sets of popular shops are for Poland. Shops in other countries can be added by name or link.
 - Seams between layers can show in unusual combinations. A finished photo removes them.
 

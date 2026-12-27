@@ -1,5 +1,7 @@
 import guide from "../web/guide.html";
 import index from "../web/index.html";
+import login from "../web/login.html";
+import { enter, inside, ours, readAccess } from "./access.ts";
 import { syncAlbum } from "./album.ts";
 import { advise, judge, pack } from "./advice.ts";
 import { makeBackup, restore } from "./backup.ts";
@@ -20,7 +22,7 @@ import { isLang, language, tr } from "./i18n.ts";
 import { adopt, choose, chosen, inLanguage, said, sign, signAll, translate, work } from "./translate.ts";
 
 const PORT = Number(process.env.PORT ?? 4600);
-const ORIGINS = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
+const ACCESS = readAccess(process.env, PORT);
 
 class Bad extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
@@ -186,6 +188,7 @@ async function api(req: Request, path: string): Promise<Response> {
   };
 
   if (route === "GET state") {
+    if (trouble) trouble = await problem(); // signed in meanwhile
     country = (await settings().catch(() => null))?.code ?? country;
     return ok();
   }
@@ -510,19 +513,25 @@ async function api(req: Request, path: string): Promise<Response> {
 adopt(made());
 trouble = await problem();
 const server = Bun.serve({
-  hostname: "127.0.0.1",
+  hostname: ACCESS.host,
   port: PORT,
   maxRequestBodySize: 2 * 1024 ** 3, // a backup with all pictures
   idleTimeout: 255, // advice waits for ChatGPT, twice when there are new garments
   development: process.env.NODE_ENV !== "production" && { hmr: false },
-  routes: { "/": index, "/guide": guide },
+  routes: { "/": index, "/guide": guide, "/login": login },
   async fetch(req) {
     const url = new URL(req.url);
-    // Personal photos: only this machine's own page may talk to the server.
-    if (!ORIGINS.includes(`http://${req.headers.get("host")}`)) return new Response("Forbidden", { status: 403 });
-    const origin = req.headers.get("origin");
-    if (origin && !ORIGINS.includes(origin)) return new Response("Forbidden", { status: 403 });
+    // Personal photos: only our own page may talk to the server, and on a site only after the password.
+    if (!ours(ACCESS, req)) return new Response("Forbidden", { status: 403 });
     try {
+      if (req.method === "POST" && url.pathname === "/api/login") {
+        if (!(Number(req.headers.get("content-length")) <= 2000 && req.headers.has("content-length"))) throw new Bad("Неверный пароль", 413);
+        const { password } = await req.json() as { password?: unknown }, cookie = enter(ACCESS, password); // the page translates: before signing in it has its own language
+        if (cookie) return Response.json({}, { headers: { "Set-Cookie": cookie } });
+        await Bun.sleep(1000); // guessing has to be slow
+        throw new Bad("Неверный пароль", 401);
+      }
+      if (!inside(ACCESS, req)) throw new Bad(tr("Нужно войти"), 401);
       const file = /^\/files\/([\w-]+\.(?:jpg|png))$/.exec(url.pathname)?.[1];
       if (file) {
         const f = Bun.file(pathOf(file));
